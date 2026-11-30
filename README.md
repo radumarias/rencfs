@@ -74,6 +74,7 @@ Some of these are still being worked on and marked with `[WIP]`.
 # Documentation
 
 - [Docs](docs/)
+- [Windows support research](docs/readme/Windows_support_research.md)
 
 [![rencfs](website/resources/layers.png)](website/resources/layers.png)
 
@@ -88,6 +89,9 @@ Please look into [Flows](docs/readme/flows.md) for a detailed sequence flow desc
 # Next steps
 
 - The plan is to implement it also on macOS and Windows
+  - [Windows support research](docs/readme/Windows_support_research.md) — backend options, licensing
+    checkpoint, proposed `src/mount/windows.rs` architecture, and acceptance criteria for a first
+    implementation PR. **Research only: rencfs does not mount on Windows today.**
 - **Systemd service** is being worked on [rencfs-daemon](https://github.com/radumarias/rencfs-daemon)
 - **GUI** is being worked on [rencfs-desktop](https://github.com/radumarias/rencfs-desktop)
   and [ciphershell-kotlin](https://github.com/radumarias/ciphershell-kotlin)

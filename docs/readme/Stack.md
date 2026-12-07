@@ -10,3 +10,6 @@
 - [blake3](https://crates.io/crates/blake3) for hashing
 - password saved in OS keyring using [keyring](https://crates.io/crates/keyring)
 - [tracing](https://crates.io/crates/tracing) for logs
+- on Linux the mount is [fuse3](https://crates.io/crates/fuse3); a Windows backend based on
+  [winfsp](https://crates.io/crates/winfsp) exists as research only - see
+  [Windows support](Windows.md) for what is and is not claimed there

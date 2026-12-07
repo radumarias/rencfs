@@ -62,6 +62,12 @@ criterion = { version = "0.5.1", features = ["html_reports"] }
 [target.'cfg(target_os = "linux")'.dependencies]
 fuse3 = { version = "0.8.1", features = ["tokio-runtime", "unprivileged"] }
 
+[target.'cfg(target_os = "windows")'.dependencies]
+# winfsp-rs needs the WinFSP developer files (winfsp/src) on the build host and
+# links against them delay-load, so the binary still starts when WinFSP is not
+# installed. See docs/readme/Windows.md.
+winfsp = "0.13.2+winfsp-2.1"
+
 [[bench]]
 name = "crypto_read"
 harness = false

@@ -59,8 +59,23 @@ bon = "3.3.0"
 shush-rs = "0.1.10"
 criterion = { version = "0.5.1", features = ["html_reports"] }
 
+[features]
+default = []
+# Opt-in WinFsp FFI bindings for the real Windows backend.
+# Kept off by default so the Windows module is std-only and compiles on any
+# Windows target without WinFsp headers. See docs/readme/Windows.md for the
+# GPLv3-with-FOSS-Exception licensing checkpoint before enabling.
+winfsp = []
+
 [target.'cfg(target_os = "linux")'.dependencies]
 fuse3 = { version = "0.8.1", features = ["tokio-runtime", "unprivileged"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# WinFsp FFI bindings — enabled only with --features winfsp.
+# The WinFsp DLL is delay-loaded at runtime; it is never a link-time hard
+# dependency. Do not vendor WinFsp binaries/sources under this crate's license.
+winapi = { version = "0.3.9", optional = true,
+           features = ["winnt", "winerror", "fileapi", "handleapi", "winbase"] }
 
 [[bench]]
 name = "crypto_read"

@@ -148,7 +148,7 @@ impl MountPoint for MountPointImpl {
         match validate_mountpoint(&self.mountpoint, &self.data_dir) {
             Ok(kind) => {
                 error!(
-                    "Windows mounting is not implemented yet: mountpoint {:?} ({kind:?}) is valid, "
+                    "Windows mounting is not implemented yet: mountpoint {:?} ({kind:?}) is valid", self.mountpoint
                 );
                 error!("but the WinFsp adapter still needs to be wired to EncryptedFs");
             }

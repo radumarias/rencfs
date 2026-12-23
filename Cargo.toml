@@ -41,14 +41,13 @@ strum_macros = "0.26.2"
 rpassword = "7.3.1"
 anyhow = "1.0.82"
 argon2 = "0.5.3"
-keyring = "2.3.2"
+keyring = "3"
 retainer = "0.3.0"
 num-format = "0.4.4"
 ring = "0.17.12"
 hex = "0.4.3"
 rand_chacha = "0.3.1"
 lru = "0.12.3"
-okaywal = "0.3.1"
 atomic-write-file = "0.2.2"
 tempfile = "3.10.1"
 async-trait = "0.1.80"
@@ -57,6 +56,8 @@ thread_local = "1.1.8"
 subtle = "2.6.1"
 bon = "3.3.0"
 shush-rs = "0.1.10"
+
+[dev-dependencies]
 criterion = { version = "0.5.1", features = ["html_reports"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]

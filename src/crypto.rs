@@ -388,6 +388,7 @@ mod tests {
         fs::File,
         io::{self, Write},
         path::{Path, PathBuf},
+        str::FromStr,
     };
     use tempfile::{tempdir, TempDir};
 

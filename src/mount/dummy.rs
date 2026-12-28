@@ -46,7 +46,9 @@ impl MountPoint for MountPointImpl {
     }
 
     async fn mount(mut self) -> FsResult<mount::MountHandle> {
-        Err(FsError::Other("Dummy implementation"))
+        Err(FsError::Other(
+            "mounting is not supported on this platform yet",
+        ))
     }
 }
 

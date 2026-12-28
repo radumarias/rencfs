@@ -3,10 +3,12 @@ use crate::encryptedfs::{FsResult, PasswordProvider};
 use async_trait::async_trait;
 use futures_util::FutureExt;
 use std::future::Future;
+use std::io;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
+#[cfg(unix)]
+use std::process;
 use std::task::{Context, Poll};
-use std::{io, process};
 
 #[cfg(target_os = "linux")]
 mod linux;
@@ -97,6 +99,16 @@ pub fn create_mount_point(
     )
 }
 
+/// Whether this build can mount the filesystem on the current platform.
+#[must_use]
+pub const fn is_supported() -> bool {
+    cfg!(target_os = "linux")
+}
+
+/// Unmount `mountpoint` with the system `umount` command.
+///
+/// This is a fallback for when there is no [`MountHandle`] to unmount through, or when that failed.
+#[cfg(unix)]
 pub fn umount(mountpoint: &str) -> io::Result<()> {
     // try normal umount
     if process::Command::new("umount")
@@ -131,5 +143,33 @@ pub fn umount(mountpoint: &str) -> io::Result<()> {
             io::ErrorKind::Other,
             format!("cannot umount {mountpoint}"),
         ))
+    }
+}
+
+/// There is no system `umount` command to fall back to on this platform,
+/// so this always returns [`io::ErrorKind::Unsupported`].
+#[cfg(not(unix))]
+pub fn umount(mountpoint: &str) -> io::Result<()> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        format!("cannot umount {mountpoint}, not supported on this platform"),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn umount_not_mounted_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(umount(dir.path().to_str().unwrap()).is_err());
+    }
+
+    #[cfg(not(unix))]
+    #[test]
+    fn umount_is_unsupported() {
+        let err = umount("X:").unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::Unsupported);
     }
 }

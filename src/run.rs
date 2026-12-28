@@ -21,6 +21,9 @@ use rencfs::encryptedfs::{EncryptedFs, FsError, PasswordProvider};
 use rencfs::mount::MountPoint;
 use rencfs::{log, mount};
 
+const CMD_MOUNT: &str = "mount";
+const CMD_PASSWD: &str = "passwd";
+
 static mut PASS: Option<SecretString> = None;
 
 #[derive(Debug, Error)]
@@ -39,7 +42,7 @@ pub(super) async fn run() -> Result<()> {
     let guard = log::log_init(log_level);
 
     let mount_point = match matches.subcommand() {
-        Some(("mount", matches)) => {
+        Some((CMD_MOUNT, matches)) => {
             Some(matches.get_one::<String>("mount-point").unwrap().as_str())
         }
         _ => None,
@@ -123,7 +126,7 @@ fn get_cli_args() -> ArgMatches {
         )
         .subcommand_required(true)
         .subcommand(
-            Command::new("mount")
+            Command::new(CMD_MOUNT)
                 .about("Mount the filesystem exposing decrypted content from data dir")
                 .arg(
                     Arg::new("mount-point")
@@ -180,7 +183,7 @@ fn get_cli_args() -> ArgMatches {
                         .help("Set FUSE filesystem read-only mount option, default is disabled.")
                 )
         ).subcommand(
-        Command::new("passwd")
+        Command::new(CMD_PASSWD)
             .about("Change password for the master key used to encrypt the data")
             .arg(
                 Arg::new("data-dir")
@@ -206,8 +209,8 @@ async fn async_main() -> Result<()> {
     let cipher = cipher.unwrap();
 
     match matches.subcommand() {
-        Some(("change-password", matches)) => run_change_password(cipher, matches).await?,
-        Some(("mount", matches)) => run_mount(cipher, matches).await?,
+        Some((CMD_PASSWD, matches)) => run_change_password(cipher, matches).await?,
+        Some((CMD_MOUNT, matches)) => run_mount(cipher, matches).await?,
         None => {
             error!("No subcommand provided");
             return Err(ExitStatusError::Failure(1).into());
@@ -261,6 +264,12 @@ async fn run_change_password(cipher: Cipher, matches: &ArgMatches) -> Result<()>
 }
 
 async fn run_mount(cipher: Cipher, matches: &ArgMatches) -> Result<()> {
+    // fail before asking for the password and saving it in keyring
+    if !mount::is_supported() {
+        error!("Mounting is not supported on this platform yet");
+        return Err(ExitStatusError::Failure(1).into());
+    }
+
     let mountpoint: String = matches
         .get_one::<String>("mount-point")
         .unwrap()
